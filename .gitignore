@@ -7,3 +7,4 @@ node_modules/
 
 .agentdesk-git/
 .hedera-testnet.json.tmp
+.hedera-buyer.json

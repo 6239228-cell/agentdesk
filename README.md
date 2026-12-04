@@ -47,6 +47,8 @@ sequenceDiagram
 
 `npm run serve` 请求 Blocky402 `/supported` 时返回本地错误 `TypeError: fetch failed`，原因含 `connect EPERM`。请求 Blocky402 与镜像节点时，curl 经代理报 `Failed to connect to hatch-egress-proxy port 3128`。curl 直连两个域名均报 `Could not resolve host`。未获取到 HTTP 响应。SDK 的 ED25519 x402 签名已离线验证，Blocky402 对该签名的验收与链上结算仍待核实。
 
+2026-12-04 续跑时，Blocky402 `/supported` 与 Hedera 测试网镜像节点的账户查询均无法连接 `hatch-egress-proxy:3128`（curl 退出码 7，未收到 HTTP 响应）。等待两分钟后重试一次，结果相同。本轮未提交买方开户、x402 结算或成本转账，未取得新链上证据。
+
 ## Day 2 七维自评
 
 按 PRD 记载的 validate-submission 七个维度进行人工自评。评分工具和官方分数未核实。
