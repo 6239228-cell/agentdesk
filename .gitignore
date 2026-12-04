@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.hedera-testnet.json
+*.log
+
+.agentdesk-git/
+.hedera-testnet.json.tmp

@@ -1,0 +1,7 @@
+{
+  "market": "BTC/USD",
+  "source": "demo fixture",
+  "signal": "hold",
+  "summary": "Illustrative scout response. No live market data.",
+  "live": false
+}

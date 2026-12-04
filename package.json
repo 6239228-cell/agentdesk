@@ -1,0 +1,12 @@
+{
+  "name": "agentdesk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "serve": "node --env-file-if-exists=.env server.mjs",
+    "buy": "node --env-file-if-exists=.env client.mjs"
+  },
+  "dependencies": { "@hiero-ledger/sdk": "2.85.0", "@x402/hedera": "2.28.0" }
+}
