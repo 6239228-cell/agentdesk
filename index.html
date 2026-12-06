@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentDesk — Live Demo</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:#0a0e18; color:#e8ecf4; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 40px; margin: 0 0 6px; }
+  .tag { color:#96c8ff; font-size: 18px; margin: 0 0 28px; }
+  .card { background:#121828; border:1px solid #24304d; border-radius:14px; padding:20px 22px; margin: 0 0 18px; }
+  .card h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color:#8fa3c8; margin: 0 0 14px; }
+  .big { font-size: 30px; font-weight: 700; }
+  .sub { color:#aab6cc; font-size: 14px; }
+  table { width:100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 8px 6px; border-bottom: 1px solid #22304e; text-align: left; vertical-align: top; }
+  th { color:#8fa3c8; font-weight: 600; }
+  a { color:#6db3ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; word-break: break-all; }
+  ol { margin: 0; padding-left: 20px; line-height: 1.65; }
+  .ok { color:#4ade80; } .dim { color:#7787a3; }
+  .row { display:flex; gap:18px; flex-wrap:wrap; }
+  .row .card { flex: 1 1 240px; }
+  footer { color:#7787a3; font-size: 13px; margin-top: 28px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🤖 AgentDesk</h1>
+  <p class="tag">An AI trading scout that sells BTC signals on Hedera, paid per call via x402 micropayments. This page reads the agent's Hedera testnet account <b>live</b> from the mirror node.</p>
+
+  <div class="row">
+    <div class="card">
+      <h2>Agent account (live)</h2>
+      <div class="mono">0.0.11597592</div>
+      <div class="big" id="hbar">…</div>
+      <div class="sub" id="sauce">SAUCE balance: …</div>
+      <div class="sub"><a href="https://hashscan.io/testnet/account/0.0.11597592" target="_blank" rel="noopener">View on HashScan ↗</a></div>
+    </div>
+    <div class="card">
+      <h2>BTC price (live)</h2>
+      <div class="big" id="btc">…</div>
+      <div class="sub">The scout endpoint sells a BTC signal for <b>0.001 ℏ</b> per call, settled through the x402 facilitator.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <ol>
+      <li>A buyer requests <span class="mono">GET /scout/btc</span> and receives an HTTP 402 payment challenge (x402).</li>
+      <li>The buyer signs a 0.001 ℏ payment with its own Hedera account; the Blocky402 facilitator verifies and settles it.</li>
+      <li>The agent delivers the signal. Income lands in the agent's own account — and the agent also pays its own data costs and executes its own DeFi trades (SaucerSwap, via the Hedera Agent Kit).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>On-chain evidence (testnet)</h2>
+    <table>
+      <tr><th>Event</th><th>Transaction</th><th>Status</th></tr>
+      <tr>
+        <td>First x402 settlement — buyer paid 0.001 ℏ for a BTC signal</td>
+        <td class="mono"><a href="https://hashscan.io/testnet/transaction/0.0.7162784@1796357975.757325295" target="_blank" rel="noopener">0.0.7162784@1796357975.757325295</a></td>
+        <td class="ok">SUCCESS</td>
+      </tr>
+      <tr>
+        <td>Agent pays its own data cost — 1 ℏ, memo “agent data cost”</td>
+        <td class="mono"><a href="https://hashscan.io/testnet/transaction/0.0.11597592@1796359807.495096864" target="_blank" rel="noopener">0.0.11597592@1796359807.495096864</a></td>
+        <td class="ok">SUCCESS</td>
+      </tr>
+      <tr>
+        <td>Autonomous DeFi — agent swapped 1 ℏ → 52.61 SAUCE on SaucerSwap</td>
+        <td class="mono"><a href="https://hashscan.io/testnet/transaction/0.0.11597592@1796561145.243419211" target="_blank" rel="noopener">0.0.11597592@1796561145.243419211</a></td>
+        <td class="ok">SUCCESS</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Recent agent activity (live from mirror node)</h2>
+    <table id="txs"><tr><th>Time (UTC)</th><th>Type</th><th>Result</th><th>Link</th></tr></table>
+    <div class="sub dim" id="txnote">Loading…</div>
+  </div>
+
+  <footer>
+    Solo build for ETHGlobal Agentic Markets (Continuity Track). AgentDesk extends the builder's pre-existing AI trading-team system; the Hedera x402 payment service, buyer client and DeFi integration were built during the hackathon. Testnet only — an honest end-to-end self-verification, not a claim of external revenue.<br>
+    Source: <a href="https://github.com/6239228-cell/agentdesk" target="_blank" rel="noopener">github.com/6239228-cell/agentdesk</a>
+  </footer>
+</div>
+
+<script>
+const MIRROR = "https://testnet.mirrornode.hedera.com/api/v1";
+const ACCOUNT = "0.0.11597592";
+const SAUCE = "0.0.1183558";
+
+async function loadAccount() {
+  try {
+    const r = await fetch(MIRROR + "/accounts/" + ACCOUNT);
+    const j = await r.json();
+    const hbar = j.balance.balance / 1e8;
+    document.getElementById("hbar").textContent = hbar.toLocaleString("en-US", {maximumFractionDigits: 4}) + " ℏ";
+    const tok = (j.balance.tokens || []).find(t => t.token_id === SAUCE);
+    if (tok) {
+      const tr = await fetch(MIRROR + "/tokens/" + SAUCE);
+      const tj = await tr.json();
+      const dec = parseInt(tj.decimals || "6", 10);
+      const amt = tok.balance / Math.pow(10, dec);
+      document.getElementById("sauce").textContent = "SAUCE balance: " + amt.toLocaleString("en-US", {maximumFractionDigits: 6}) + " SAUCE";
+    } else {
+      document.getElementById("sauce").textContent = "SAUCE balance: 0";
+    }
+  } catch (e) {
+    document.getElementById("hbar").textContent = "unavailable";
+  }
+}
+
+async function loadTxs() {
+  try {
+    const r = await fetch(MIRROR + "/transactions?account.id=" + ACCOUNT + "&limit=8&order=desc");
+    const j = await r.json();
+    const table = document.getElementById("txs");
+    (j.transactions || []).forEach(tx => {
+      const tr = document.createElement("tr");
+      const time = new Date(tx.consensus_timestamp * 1000).toISOString().replace("T", " ").slice(0, 19);
+      const link = "https://hashscan.io/testnet/transaction/" + tx.transaction_id;
+      tr.innerHTML = "<td>" + time + "</td><td>" + tx.name + "</td><td>" +
+        (tx.result === "SUCCESS" ? '<span class="ok">SUCCESS</span>' : tx.result) +
+        '</td><td><a href="' + link + '" target="_blank" rel="noopener">HashScan ↗</a></td>';
+      table.appendChild(tr);
+    });
+    document.getElementById("txnote").textContent = "Fetched just now from the Hedera mirror node.";
+  } catch (e) {
+    document.getElementById("txnote").textContent = "Could not load transactions.";
+  }
+}
+
+async function loadBtc() {
+  try {
+    const r = await fetch("https://api.kraken.com/0/public/Ticker?pair=XBTUSD");
+    const j = await r.json();
+    const price = parseFloat(j.result.XXBTZUSD.c[0]);
+    document.getElementById("btc").textContent = "$" + price.toLocaleString("en-US", {maximumFractionDigits: 0});
+  } catch (e) {
+    try {
+      const r2 = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd");
+      const j2 = await r2.json();
+      document.getElementById("btc").textContent = "$" + j2.bitcoin.usd.toLocaleString("en-US");
+    } catch (e2) {
+      document.getElementById("btc").textContent = "unavailable";
+    }
+  }
+}
+
+loadAccount(); loadTxs(); loadBtc();
+</script>
+</body>
+</html>
