@@ -2,6 +2,18 @@
 
 AgentDesk 为交易 agent 提供按次付费的 BTC 侦察摘要。既有项目包含侦察、策略、风控、交易员四角色。本场新增 Hedera 测试网 x402 支付服务和买方客户端。当前数据接口读取 JSON 文件，仓内附演示样本，侦察员的实时输出接入待完成。
 
+## 已核实的链上证据（Hedera 测试网）
+
+以下三笔均已在镜像节点与 HashScan 独立核对为 SUCCESS。卖方（AgentDesk）账户 `0.0.11597592`，买方账户 `0.0.11723135`。
+
+| 项目 | 交易 | HashScan |
+| --- | --- | --- |
+| x402 收入：买方经 Blocky402 facilitator 付 0.001 ℏ 购买 BTC 侦察摘要 | `0.0.7162784@1796357975.757325295` | https://hashscan.io/testnet/transaction/0.0.7162784@1796357975.757325295 |
+| Agent 自付成本：卖方付买方 1 ℏ，备注 `agent data cost` | `0.0.11597592@1796359807.495096864` | https://hashscan.io/testnet/transaction/0.0.11597592@1796359807.495096864 |
+| 自主 DeFi 操作：Agent Kit 的 saucer-swap-plugin 以 AUTONOMOUS 模式先询价后兑换，1 ℏ → 52.612662 SAUCE（`0.0.1183558`），成交与报价一致 | `0.0.11597592@1796561145.243419211` | https://hashscan.io/testnet/transaction/0.0.11597592@1796561145.243419211 |
+
+说明：本项目为单人（solo）构建。上述结算是测试网上端到端的自证闭环（自有买方付费、自有卖方收款并自付成本），不包装为外部客户收入或已盈利。下文 Day 2 记录保留了早期受网络阻断时的原始过程，与本节最终结果不一致处以本节为准。
+
 ## 本地搭建
 
 1. 使用 Node.js 22 或更高版本。需要安装依赖时运行 `NPM_CONFIG_CACHE=/home/hatch/workspace/.npm-cache-hatch npm ci`。
